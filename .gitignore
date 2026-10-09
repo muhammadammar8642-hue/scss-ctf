@@ -93,3 +93,9 @@ CTFd/themes/*
 !CTFd/themes/admin/
 !CTFd/themes/core/
 !CTFd/themes/core-deprecated/
+.env
+*.zip
+*.tar.gz
+*.sql
+.data/
+.ctfd_secret_key

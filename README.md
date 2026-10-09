@@ -1,98 +1,54 @@
-# ![](https://github.com/CTFd/CTFd/blob/master/CTFd/themes/core/static/img/logo.png?raw=true)
+# SCSS CTF
 
-![CTFd MySQL CI](https://github.com/CTFd/CTFd/workflows/CTFd%20MySQL%20CI/badge.svg?branch=master)
-![Linting](https://github.com/CTFd/CTFd/workflows/Linting/badge.svg?branch=master)
-[![MajorLeagueCyber Discourse](https://img.shields.io/discourse/status?server=https%3A%2F%2Fcommunity.majorleaguecyber.org%2F)](https://community.majorleaguecyber.org/)
-[![Documentation Status](https://api.netlify.com/api/v1/badges/6d10883a-77bb-45c1-a003-22ce1284190e/deploy-status)](https://docs.ctfd.io)
+This is the CTF platform for the Shifa Cyber Security Society. It's CTFd 3.8.7 running in Docker, with a pixel-space theme on top.
 
-## What is CTFd?
+The repo is private because it will hold challenge files and flags. Only people on the team should have access, so check with the maintainer before inviting anyone new.
 
-CTFd is a Capture The Flag framework focusing on ease of use and customizability. It comes with everything you need to run a CTF and it's easy to customize with plugins and themes.
+## What's in the repo
 
-![CTFd is a CTF in a can.](https://github.com/CTFd/CTFd/blob/master/CTFd/themes/core/static/img/scoreboard.png?raw=true)
+The CTFd source and docker-compose.yml, plus a custom-theme folder with the header, footer and home page files for the retro look. If custom-theme isn't there yet, create it and drop those three files inside.
 
-## Features
+## Running it locally
 
-- Create your own challenges, categories, hints, and flags from the Admin Interface
-  - Dynamic Scoring Challenges
-  - Unlockable challenge support
-  - Challenge plugin architecture to create your own custom challenges
-  - Static & Regex based flags
-    - Custom flag plugins
-  - Unlockable hints
-  - File uploads to the server or an Amazon S3-compatible backend
-  - Limit challenge attempts & hide challenges
-  - Automatic bruteforce protection
-- Individual and Team based competitions
-  - Have users play on their own or form teams to play together
-- Scoreboard with automatic tie resolution
-  - Hide Scores from the public
-  - Freeze Scores at a specific time
-- Scoregraphs comparing the top 10 teams and team progress graphs
-- Markdown content management system
-- SMTP + Mailgun email support
-  - Email confirmation support
-  - Forgot password support
-- Automatic competition starting and ending
-- Team management, hiding, and banning
-- Customize everything using the [plugin](https://docs.ctfd.io/docs/plugins/overview) and [theme](https://docs.ctfd.io/docs/themes/overview) interfaces
-- Importing and Exporting of CTF data for archival
-- And a lot more...
+You need Docker with Compose. Then:
 
-## Install
-
-The easiest way to get started is to use a [Hosted CTFd instance](https://ctfd.io/pricing/).
-
-For self-hosted installations, check out the [CTFd docs](https://docs.ctfd.io/) for [deployment options](https://docs.ctfd.io/docs/deployment/installation) and the [Getting Started](https://docs.ctfd.io/tutorials/getting-started/) guide.
-
-Below is a summary of a few options for self-hosting CTFd:
-
-### Docker
-
-You can use Docker Compose with the following command from the source repository:
-
-`docker compose up`
-
-To use the auto-generated Docker images directly:
-
-`docker run -p 8000:8000 -it ctfd/ctfd`
-
-### Development
-
-1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run `uv sync` to create a virtualenv with the dependencies installed.
-   - You can also install into an existing environment with `pip install -r requirements.txt`, which is generated from `uv.lock`.
-2. Modify [CTFd/config.ini](https://github.com/CTFd/CTFd/blob/master/CTFd/config.ini) to your liking.
-3. Use `uv run serve.py` or `uv run flask run` in a terminal to drop into debug mode.
-
-## Live Demo
-
-https://demo.ctfd.io/
-
-## Support
-
-To get basic support, you can join the [MajorLeagueCyber Community](https://community.majorleaguecyber.org/): [![MajorLeagueCyber Discourse](https://img.shields.io/discourse/status?server=https%3A%2F%2Fcommunity.majorleaguecyber.org%2F)](https://community.majorleaguecyber.org/)
-
-If you prefer commercial support or have a special project, feel free to [contact us](https://ctfd.io/contact/).
-
-## Managed Hosting
-
-Looking to use CTFd but don't want to deal with managing infrastructure? Check out [the CTFd website](https://ctfd.io/) for managed CTFd deployments.
-
-## MajorLeagueCyber
-
-CTFd is heavily integrated with [MajorLeagueCyber](https://majorleaguecyber.org/). MajorLeagueCyber (MLC) is a CTF stats tracker that provides event scheduling, team tracking, and single sign on for events.
-
-By registering your CTF event with MajorLeagueCyber users can automatically login, track their individual and team scores, submit writeups, and get notifications of important events.
-
-To integrate with MajorLeagueCyber, simply register an account, create an event, and install the client ID and client secret in the relevant portion in `CTFd/config.py` or in the admin panel:
-
-```python
-OAUTH_CLIENT_ID = None
-OAUTH_CLIENT_SECRET = None
+```bash
+git clone https://github.com/muhammadammar8642-hue/scss-ctf.git
+cd scss-ctf
+docker compose up -d
 ```
 
-## Credits
+Open http://127.0.0.1:8000. The first start shows a setup wizard, so make your admin account there. `docker compose down` stops it. Your data sits in the .data folder, which Git ignores, so everyone ends up with their own users and scores.
 
-- Logo by [Laura Barbera](http://www.laurabb.com/)
-- Theme by [Christopher Thompson](https://github.com/breadchris)
-- Notification Sound by [Terrence Martin](https://soundcloud.com/tj-martin-composer)
+## Putting the theme on a fresh CTFd
+
+CTFd keeps theme settings in its database, which means the theme doesn't come along with the code. After a new install you paste it in by hand. Go to Admin, Config, Theme, put the header file in Theme Header and the footer file in Theme Footer, and click Update. Then open Pages, edit the index page in HTML mode and paste the home page file. Hard refresh with Ctrl+Shift+R. The fonts load from Google Fonts, so the machine needs internet, otherwise you get a plain fallback.
+
+## How we work
+
+Nobody pushes to main. Make a branch, push it, open a pull request, and let someone else read it before it gets merged. Pull when you sit down so you start from the latest code. Commit messages should say what changed, like "add two web challenges".
+
+```bash
+git pull
+git checkout -b my-change
+git add .
+git commit -m "what I changed"
+git push -u origin my-change
+gh pr create --fill
+```
+
+## What stays out of Git
+
+Passwords of any kind, including the Gmail app password used for CTFd email. The SECRET_KEY and the .env file. The .data folder, database dumps and export zips, since they hold player emails and password hashes. Real flags in commit messages or pull request titles, which are easy to leak in a screenshot.
+
+Run `git status` before every commit and read the list. If something secret does get committed, tell the maintainer straight away. Deleting the file in a later commit doesn't remove it from the history, so the secret has to be changed as well.
+
+## Things that catch people out
+
+Challenges, users, scores and theme settings all live in the database. A challenge you add in the admin panel on your laptop won't show up on anyone else's copy. To share challenges through Git, use ctfcli and commit the challenge folders it creates.
+
+Email for password reset and verification is set under Admin, Config, Email Notifications, and those details stay in the admin panel. For backups, use Admin, Config, Import & Export, and keep the zip somewhere private outside this repo.
+
+## Maintainer
+
+Muhammad Ammar, @muhammadammar8642-hue
