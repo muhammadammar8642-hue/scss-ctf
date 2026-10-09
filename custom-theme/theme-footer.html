@@ -1,0 +1,90 @@
+<script>
+/* theme footer */
+(function () {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var c = document.createElement('canvas');
+  c.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none';
+  document.body.appendChild(c);
+  var ctx = c.getContext('2d');
+
+  var px = 3;                       
+  var stars = [], shot = null;
+  var colors = ['255,42,109', '166,124,255', '255,255,255', '201,176,255'];
+  var on = !reduce;
+  try { if (localStorage.getItem('stars') === 'off') on = false; } catch (e) {}
+
+  function snap(n) { return Math.floor(n / px) * px; }
+
+  function fit() {
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+    stars = [];
+    var n = Math.min(90, Math.floor(c.width * c.height / 14000));
+    for (var i = 0; i < n; i++) {
+      stars.push({
+        x: snap(Math.random() * c.width),
+        y: snap(Math.random() * c.height),
+        phase: Math.random() * 6.28,
+        speed: 0.8 + Math.random() * 1.6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        big: Math.random() > 0.8     
+      });
+    }
+  }
+
+  function launch() {
+    shot = { x: Math.random() * c.width * 0.8 + 100, y: -10, vx: -9, vy: 6, life: 0 };
+  }
+
+  function draw(t) {
+    ctx.clearRect(0, 0, c.width, c.height);
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      var a = 0.25 + 0.75 * Math.abs(Math.sin(t / 700 * s.speed + s.phase));
+      ctx.fillStyle = 'rgba(' + s.color + ',' + a.toFixed(2) + ')';
+      ctx.fillRect(s.x, s.y, px, px);
+      if (s.big) {
+        ctx.fillRect(s.x - px, s.y, px, px);
+        ctx.fillRect(s.x + px, s.y, px, px);
+        ctx.fillRect(s.x, s.y - px, px, px);
+        ctx.fillRect(s.x, s.y + px, px, px);
+      }
+    }
+    if (shot) {
+      for (var k = 0; k < 9; k++) {
+        ctx.fillStyle = 'rgba(255,255,255,' + (1 - k / 9).toFixed(2) + ')';
+        ctx.fillRect(snap(shot.x - shot.vx * k * 0.6), snap(shot.y - shot.vy * k * 0.6), px, px);
+      }
+      shot.x += shot.vx; shot.y += shot.vy; shot.life++;
+      if (shot.y > c.height || shot.x < -40) shot = null;
+    }
+  }
+
+  function show() {
+    c.style.display = on ? 'block' : 'none';
+  }
+
+  var last = 0;
+  function loop(t) {
+    if (on && t - last > 60) { draw(t); last = t; }
+    requestAnimationFrame(loop);
+  }
+
+  fit();
+  show();
+  window.addEventListener('resize', fit);
+  requestAnimationFrame(loop);
+  setInterval(function () { if (on && !shot) launch(); }, 9000);
+
+  document.addEventListener('keydown', function (e) {
+    var t = e.target.tagName;
+    if (t === 'INPUT' || t === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'm' || e.key === 'M') {
+      on = !on;
+      try { localStorage.setItem('stars', on ? 'on' : 'off'); } catch (err) {}
+      show();
+    }
+  });
+})();
+</script>
