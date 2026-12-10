@@ -1,54 +1,133 @@
 # SCSS CTF
 
-This is the CTF platform for the Shifa Cyber Security Society. It's CTFd 3.8.7 running in Docker, with a pixel-space theme on top.
+The Capture the Flag platform of the Shifa Cyber Security Society. It runs on CTFd with our own retro space theme.
 
-The repo is private because it will hold challenge files and flags. Only people on the team should have access, so check with the maintainer before inviting anyone new.
+The repo may be private. If cloning fails, ask the owner to add you as a collaborator on GitHub.
 
-## What's in the repo
+## Setup on Linux (Kali, Ubuntu)
 
-The CTFd source and docker-compose.yml, plus a custom-theme folder with the header, footer and home page files for the retro look. If custom-theme isn't there yet, create it and drop those three files inside.
+### 1. Install Docker and git
 
-## Running it locally
+Kali:
 
-You need Docker with Compose. Then:
+```bash
+sudo apt update
+sudo apt install -y docker.io docker-compose git
+sudo systemctl enable --now docker
+```
+
+Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install -y docker.io docker-compose-v2 git
+sudo systemctl enable --now docker
+```
+
+Check that it works:
+
+```bash
+sudo docker compose version
+```
+
+### 2. Download and start
 
 ```bash
 git clone https://github.com/muhammadammar8642-hue/scss-ctf.git
 cd scss-ctf
-docker compose up -d
+sudo docker compose up --build -d
 ```
 
-Open http://127.0.0.1:8000. The first start shows a setup wizard, so make your admin account there. `docker compose down` stops it. Your data sits in the .data folder, which Git ignores, so everyone ends up with their own users and scores.
+The first run downloads a lot and can take a while on slow internet. Let it finish.
 
-## Putting the theme on a fresh CTFd
+### 3. Finish setup in the browser
 
-CTFd keeps theme settings in its database, which means the theme doesn't come along with the code. After a new install you paste it in by hand. Go to Admin, Config, Theme, put the header file in Theme Header and the footer file in Theme Footer, and click Update. Then open Pages, edit the index page in HTML mode and paste the home page file. Hard refresh with Ctrl+Shift+R. The fonts load from Google Fonts, so the machine needs internet, otherwise you get a plain fallback.
+Open http://127.0.0.1:8000, fill in the setup page and create your admin account.
 
-## How we work
-
-Nobody pushes to main. Make a branch, push it, open a pull request, and let someone else read it before it gets merged. Pull when you sit down so you start from the latest code. Commit messages should say what changed, like "add two web challenges".
+### 4. Turn on the theme
 
 ```bash
-git pull
-git checkout -b my-change
-git add .
-git commit -m "what I changed"
-git push -u origin my-change
-gh pr create --fill
+sudo docker compose exec ctfd python apply_theme.py
 ```
 
-## What stays out of Git
+You should see `Theme applied.` Refresh the page.
 
-Passwords of any kind, including the Gmail app password used for CTFd email. The SECRET_KEY and the .env file. The .data folder, database dumps and export zips, since they hold player emails and password hashes. Real flags in commit messages or pull request titles, which are easy to leak in a screenshot.
+## Setup on Windows 10 / 11
 
-Run `git status` before every commit and read the list. If something secret does get committed, tell the maintainer straight away. Deleting the file in a later commit doesn't remove it from the history, so the secret has to be changed as well.
+### 1. Install the tools
 
-## Things that catch people out
+Open PowerShell as Administrator:
 
-Challenges, users, scores and theme settings all live in the database. A challenge you add in the admin panel on your laptop won't show up on anyone else's copy. To share challenges through Git, use ctfcli and commit the challenge folders it creates.
+```powershell
+wsl --install
+winget install --id Git.Git -e
+winget install --id Docker.DockerDesktop -e
+```
 
-Email for password reset and verification is set under Admin, Config, Email Notifications, and those details stay in the admin panel. For backups, use Admin, Config, Import & Export, and keep the zip somewhere private outside this repo.
+Restart the PC. Then open Docker Desktop and wait until it says the engine is running. Virtualization must be enabled in the BIOS. If you're inside a virtual machine, turn on nested virtualization for it.
 
-## Maintainer
+### 2. Download and start
 
-Muhammad Ammar, @muhammadammar8642-hue
+Open a normal PowerShell window:
+
+```powershell
+git clone https://github.com/muhammadammar8642-hue/scss-ctf.git
+cd scss-ctf
+docker compose up --build -d
+```
+
+No `sudo` on Windows.
+
+### 3. Finish setup in the browser
+
+Open http://127.0.0.1:8000 and fill in the setup page.
+
+### 4. Turn on the theme
+
+```powershell
+docker compose exec ctfd python apply_theme.py
+```
+
+Refresh the page.
+
+## Everyday commands
+
+Run these in the project folder. Linux users add `sudo` before `docker`.
+
+```bash
+docker compose up -d          # start
+docker compose down           # stop, data is kept
+docker compose logs -f ctfd   # watch the logs
+git pull                      # get the latest changes
+```
+
+After a `git pull`, run `docker compose up --build -d`, then `apply_theme.py` again if the theme changed.
+
+## Changing the theme
+
+Files are in `custom-theme/`:
+
+- `theme-header.html`: the CSS
+- `theme-footer.html`: the moving stars (press M outside a text box to toggle them)
+- `home-page.html`: the front page
+
+Edit, run `apply_theme.py`, check it in the browser, then commit and push. The script overwrites the header, footer and home page in the admin panel.
+
+## Challenges and users
+
+These are not in git. Neither are uploaded images like the logo. Each computer has its own database. To move them, use Admin Panel > Config > Import & Export and share the file privately. It contains flags and user data, so never commit it.
+
+## If something goes wrong
+
+- **Port 80 already in use:** start without nginx using `docker compose up --build -d ctfd`, and keep using port 8000.
+- **Page doesn't load:** wait a minute, then check `docker compose logs ctfd`.
+- **"Finish the setup page" message:** do step 3 first.
+- **Cannot connect to the Docker daemon:** start Docker Desktop (Windows) or run `sudo systemctl start docker` (Linux).
+
+## Before going live
+
+Change the default database passwords in `docker-compose.yml` before first start on a public server, and use HTTPS.
+
+## Credits
+
+Built on [CTFd](https://github.com/CTFd/CTFd) under the Apache 2.0 license. See `LICENSE`.
