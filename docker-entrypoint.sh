@@ -27,6 +27,7 @@ fi
 
 # Initialize database
 flask db upgrade
+python load_default.py
 
 # Start CTFd
 echo "Starting CTFd"
