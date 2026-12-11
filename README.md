@@ -40,17 +40,9 @@ sudo docker compose up --build -d
 
 The first run downloads a lot and can take a while on slow internet. Let it finish.
 
-### 3. Finish setup in the browser
+### 3. Log in
 
-Open http://127.0.0.1:8000, fill in the setup page and create your admin account.
-
-### 4. Turn on the theme
-
-```bash
-sudo docker compose exec ctfd python apply_theme.py
-```
-
-You should see `Theme applied.` Refresh the page.
+Wait a minute, then open http://127.0.0.1:8000 and log in with your organizer account (ask the team). The theme and challenges load by themselves, so there is no setup page.
 
 ## Setup on Windows 10 / 11
 
@@ -78,17 +70,9 @@ docker compose up --build -d
 
 No `sudo` on Windows.
 
-### 3. Finish setup in the browser
+### 3. Log in
 
-Open http://127.0.0.1:8000 and fill in the setup page.
-
-### 4. Turn on the theme
-
-```powershell
-docker compose exec ctfd python apply_theme.py
-```
-
-Refresh the page.
+Wait a minute, then open http://127.0.0.1:8000 and log in with your organizer account (ask the team). The theme and challenges load by themselves, so there is no setup page.
 
 ## Everyday commands
 
@@ -115,13 +99,21 @@ Edit, run `apply_theme.py`, check it in the browser, then commit and push. The s
 
 ## Challenges and users
 
-These are not in git. Neither are uploaded images like the logo. Each computer has its own database. To move them, use Admin Panel > Config > Import & Export and share the file privately. It contains flags and user data, so never commit it.
+These come from `seed/backup.zip` on the first start. After changing them, run `bash save.sh`. Only one person should edit at a time, because saving replaces the whole file.
+
+To load a newer version into a copy you already have (this wipes that copy's data):
+
+```bash
+docker compose exec ctfd python import.py seed/backup.zip
+docker compose restart ctfd
+```
+
+Linux users add `sudo`. The file holds flags and passwords, so keep this repo private.
 
 ## If something goes wrong
 
 - **Port 80 already in use:** start without nginx using `docker compose up --build -d ctfd`, and keep using port 8000.
 - **Page doesn't load:** wait a minute, then check `docker compose logs ctfd`.
-- **"Finish the setup page" message:** do step 3 first.
 - **Cannot connect to the Docker daemon:** start Docker Desktop (Windows) or run `sudo systemctl start docker` (Linux).
 
 ## Before going live
